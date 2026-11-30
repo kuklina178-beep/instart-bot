@@ -179,6 +179,12 @@ def send_sticker(chat, name, once=True):
     save()
 
 
+def send_offer(chat):
+    """Публичная оферта: короткое пояснение + файл .docx."""
+    send(chat, C.OFFER_TEXT)
+    send_doc(chat, C.OFFER_DOC)
+
+
 def send_doc(chat, filename):
     """Отправить документ из папки бота (pdf — файлом, jpg — фото); file_id кэшируется."""
     method, field = ("sendPhoto", "photo") if filename.lower().endswith(".jpg") else ("sendDocument", "document")
@@ -662,10 +668,11 @@ def on_callback(cq):
         docs = "".join(f'\n{t.split(" ", 1)[0]} <a href="https://t.me/{bot_name}?start=doc_{k}">{t.split(" ", 1)[1]}</a>'
                        for k, (t, _) in C.SCHOOL_DOCS.items())
         video = f'\n\n{C.SCHOOL_VIDEO_TEXT}\n▶️ <a href="{C.SCHOOL_VIDEO_LINK}">Смотреть видео о школе</a>'
-        links = (video + "\n\n<b>Официальные документы школы:</b>" + docs +
+        offer = f'\n\n📜 <a href="https://t.me/{bot_name}?start=offer">Публичная оферта</a> (договор со мной на обучение)'
+        links = (video + "\n\n<b>Официальные документы школы:</b>" + docs + offer +
                  f'\n\n🌐 <a href="{C.SITE_LINK}">Сайт школы</a>'
                  f'\n💙 <a href="{C.VK_LINK}">Сообщество в VK</a>')
-        rows = [[("🎬 Смотреть видео", C.SCHOOL_VIDEO_LINK)], PAY, BACK]
+        rows = [[("🎬 Смотреть видео", C.SCHOOL_VIDEO_LINK)], [(C.OFFER_BUTTON, "offer")], PAY, BACK]
         # лимит подписи Telegram (1024) считается без HTML-тегов, поэтому текст влезает под картинку целиком
         send_photo(chat, f"icons/{ICONS['guarantee']}.jpg", C.ABOUT_INTRO + links, rows)
 
@@ -673,6 +680,9 @@ def on_callback(cq):
         send_pic(chat, "about_me", C.ABOUT_ME_TEXT)
         send_doc(chat, C.ME_DOC)
         send(chat, "Остались вопросы? Напиши мне 💛", [[("✍️ Написать Асе", C.SUPPORT_LINK)], PAY, BACK])
+
+    elif data == "offer":
+        send_offer(chat)
 
     elif data.startswith("doc:") and data[4:] in C.SCHOOL_DOCS:
         send_doc(chat, C.SCHOOL_DOCS[data[4:]][1])
@@ -743,6 +753,9 @@ def on_message(msg):
 
     if text in ("/start privacy", "/start consent"):
         text = "/" + text.split()[1]
+    if text == "/start offer":
+        send_offer(chat)
+        return
     if text.startswith("/start doc_") and text[11:] in C.SCHOOL_DOCS:
         send_doc(chat, C.SCHOOL_DOCS[text[11:]][1])
         return
