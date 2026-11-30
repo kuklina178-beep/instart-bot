@@ -185,22 +185,63 @@ def send_offer(chat):
     send_doc(chat, C.OFFER_DOC)
 
 
-def send_doc(chat, filename):
+def send_doc(chat, filename, caption=""):
     """Отправить документ из папки бота (pdf — файлом, jpg — фото); file_id кэшируется."""
     method, field = ("sendPhoto", "photo") if filename.lower().endswith(".jpg") else ("sendDocument", "document")
+    extra = {"caption": caption, "parse_mode": "HTML"} if caption else {}
     fid = DB["photos"].get(filename)
-    if fid and api(method, chat_id=chat, **{field: fid}).get("ok"):
+    if fid and api(method, chat_id=chat, **{field: fid}, **extra).get("ok"):
         return
     path = os.path.join(HERE, filename)
     if not os.path.isfile(path):
         send(chat, "Документ пока не загружен 🙈")
         return
     with open(path, "rb") as f:
-        res = api(method, files={field: (os.path.basename(path), f)}, chat_id=chat)
+        res = api(method, files={field: (os.path.basename(path), f)}, chat_id=chat, **extra)
     if res.get("ok"):
         m = res["result"]
         DB["photos"][filename] = m["photo"][-1]["file_id"] if field == "photo" else m["document"]["file_id"]
         save()
+
+
+# ---------- подарок: PDF-чек-лист ----------
+# Проверка подписки включается переменной окружения GIFT_CHANNEL (в Bothost: настройки бота → переменные):
+#   GIFT_CHANNEL=@имя_канала  (или числовой id вида -100…); бота нужно сделать администратором канала.
+#   GIFT_CHANNEL_LINK=https://t.me/... — ссылка для кнопки «Подписаться» (нужна для закрытого канала).
+# Пока GIFT_CHANNEL не задан, подарок выдаётся сразу, без проверки.
+GIFT_CHANNEL = os.environ.get("GIFT_CHANNEL", "").strip()
+GIFT_CHANNEL_LINK = os.environ.get("GIFT_CHANNEL_LINK", "").strip() or (
+    f"https://t.me/{GIFT_CHANNEL.lstrip('@')}" if GIFT_CHANNEL.startswith("@") else "")
+
+
+def is_subscribed(chat):
+    """True, если человек подписан на канал (или проверка выключена / не сработала)."""
+    if not GIFT_CHANNEL:
+        return True
+    res = api("getChatMember", chat_id=GIFT_CHANNEL, user_id=chat)
+    if not res.get("ok"):
+        # бот не админ канала или канал указан неверно: не мучаем человека, подарок отдаём
+        print("Проверка подписки не сработала, проверьте GIFT_CHANNEL и права бота в канале")
+        return True
+    m = res["result"]
+    return m.get("status") in ("creator", "administrator", "member") or (
+        m.get("status") == "restricted" and m.get("is_member"))
+
+
+def gift(chat, user, checked=False):
+    """Кнопка «🎁 Подарок»: (проверка подписки) → PDF → предложение пройти тест."""
+    if not is_subscribed(chat):
+        rows = ([[("📢 Подписаться на канал", GIFT_CHANNEL_LINK)]] if GIFT_CHANNEL_LINK else []) + \
+               [[("✅ Я подписалась", "gift_check")], BACK]
+        send(chat, C.GIFT_NOT_SUB_TEXT if checked else C.GIFT_SUB_TEXT, rows)
+        return
+    send_doc(chat, C.GIFT_DOC, C.GIFT_CAPTION)
+    send(chat, C.GIFT_AFTER_TEXT, [[("🧭 Пройти тест", "test")], [(C.JOBS_BUTTON, "jobs")], BACK])
+    rec = DB["users"].setdefault(str(chat), {})
+    if not rec.get("gift"):
+        rec["gift"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        save()
+        notify_admin(user, "забрал(а) подарок — чек-лист «5 онлайн-профессий»")
 
 
 def send_about_me(chat):
@@ -350,6 +391,7 @@ def give_consent(chat, u):
 
 # ---------- сценарий ----------
 MAIN_MENU = [
+    [(C.GIFT_BUTTON, "gift")],
     [("🧭 НАПРАВЛЕНИЯ", "dirs")],
     [(C.JOBS_BUTTON, "jobs")],
     [("💼 ТАРИФЫ", "tariffs"), ("🎓 КУРСЫ", "courses")],
@@ -386,7 +428,7 @@ def start_flow(chat):
     else:
         send_pic(chat, "about_video", "🎬 [Здесь будет кружок]\n\n" + C.VIDEO1_SCRIPT, markup=NO_KB)
     send_pic(chat, "test", C.BEFORE_TEST_TEXT,
-             [[(C.JOBS_BUTTON, "jobs")], [("🧭 Пройти тест", "test")], [("💼 ТАРИФЫ", "tariffs"), ("🎓 КУРСЫ", "courses")], [("🏫 О ШКОЛЕ", "about")]])
+             [[(C.GIFT_BUTTON, "gift")], [(C.JOBS_BUTTON, "jobs")], [("🧭 Пройти тест", "test")], [("💼 ТАРИФЫ", "tariffs"), ("🎓 КУРСЫ", "courses")], [("🏫 О ШКОЛЕ", "about")]])
 
 
 def ask_question(chat):
@@ -548,8 +590,10 @@ def on_callback(cq):
     if data == "agree":
         if not has_consent(chat):
             give_consent(chat, cq["from"])
-        STATE.pop(chat, None)
+        after = STATE.pop(chat, {}).get("after")
         start_flow(chat)
+        if after == "gift":  # пришла по ссылке ?start=gift — сразу отдаём подарок
+            gift(chat, cq["from"])
         return
     if data.startswith("up:") and is_admin(chat):
         slot = data[3:]
@@ -564,6 +608,8 @@ def on_callback(cq):
 
     if data == "menu":
         menu(chat)
+    elif data in ("gift", "gift_check"):
+        gift(chat, cq["from"], checked=data == "gift_check")
     elif data == "test":
         STATE[chat] = {"q": 0, "answers": []}
         ask_question(chat)
@@ -771,6 +817,14 @@ def on_message(msg):
     if text == "/start offer":
         send_offer(chat)
         return
+    if text in ("/start gift", "/gift"):
+        if has_consent(chat):
+            STATE.pop(chat, None)
+            gift(chat, msg["from"])
+        else:
+            ask_consent(chat)
+            STATE[chat] = {"after": "gift"}  # после «Согласна» сразу пришлём подарок
+        return
     if text.startswith("/start doc_") and text[11:] in C.SCHOOL_DOCS:
         send_doc(chat, C.SCHOOL_DOCS[text[11:]][1])
         return
@@ -847,6 +901,7 @@ def handle(upd):
 def main():
     api("setMyCommands", commands=[
         {"command": "start", "description": "🔄 Начать сначала"},
+        {"command": "gift", "description": "🎁 Подарок: чек-лист профессий"},
         {"command": "cases", "description": "👩 Кейсы"},
         {"command": "tariffs", "description": "💼 Тарифы"},
         {"command": "courses", "description": "🎓 Курсы"},

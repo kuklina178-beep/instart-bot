@@ -448,3 +448,24 @@ JOBS_ARTICLE = [
 📚 <b>Источники:</b>
 <a href="https://www.comnews.ru/content/243806/2026-02-13/2026-w07/1010/kolichestvo-otklikov-vakansii-vozmozhnostyu-udalennoy-raboty-vyroslo-57">ComNews</a> · <a href="https://finance.mail.ru/article/dve-treti-rossiyanok-s-detmi-vystupili-za-udalennyj-format-raboty-69211720/">Mail Финансы</a> · <a href="https://www.sostav.ru/publication/chislo-samozanyatykh-v-rossii-prevysilo-17-2-mln-86292.html">Sostav (ФНС)</a> · <a href="https://expert.ru/news/fns-v-2025-godu-samozanyatye-zarabotali-svyshe-3-trln-rubley/">Эксперт (ФНС)</a> · <a href="https://skillbox.ru/media/management/kak-izmenilsya-rynok-truda-za-2025-god-itogi-goda-ot-headhunter/">итоги hh.ru 2025</a> · <a href="https://www.sostav.ru/publication/kompanii-aktivnee-ishchut-spetsialistov-po-rabote-s-nejrosetyami-81287.html">Sostav (нейросети)</a> · <a href="https://kod.ru/ai-workers">Код</a> · <a href="https://www.retail.ru/news/avito-rabota-srednyaya-predlagaemaya-zarplata-v-sfere-marketpleysov-vyrosla-na-2-2-iyulya-2025-266428/">Retail.ru</a> · <a href="https://career.hh.ru/profession/29">hh.ru Карьера</a> · <a href="https://checkroi.ru/blog/kto-takoj-dizajner-kartochek-dlya-marketplejsov/">CheckRoi</a> · <a href="https://riamo.ru/news/ekonomika/v-rossii-uvelichilsja-spros-na-uslugi-po-prodvizheniju-i-vedeniju-sotssetej/">РИАМО</a> · <a href="https://ppc.world/news/skolko-zarabatyvayut-digital-specialisty-dannye-za-q2-2025-goda/">PPC.World</a>""",
 ]
+
+
+# ---------- Подарок: PDF-чек-лист «5 онлайн-профессий 2027» ----------
+# Файл лежит в docs/gift. При обновлении PDF меняйте номер версии в имени (…_v2.pdf),
+# иначе Telegram пришлёт старую копию из кэша.
+GIFT_BUTTON = "🎁 Подарок"
+GIFT_DOC = "docs/gift/5_онлайн-профессий_2027_v4.pdf"
+GIFT_CAPTION = """🎁 <b>Твой подарок: «5 онлайн-профессий 2027»</b>
+
+Что делают, сколько зарабатывают и с чего начать. Внутри чек-лист первых шагов для каждой профессии 💛"""
+GIFT_AFTER_TEXT = """✨ Прочитала чек-лист и не знаешь, что выбрать?
+
+Пройди короткий <b>тест из 5 вопросов</b>, и я покажу, какие направления подходят именно тебе 🧭👇"""
+# если включена проверка подписки (переменная окружения GIFT_CHANNEL)
+GIFT_SUB_TEXT = """🎁 <b>Подарок почти твой!</b>
+
+Чтобы получить чек-лист «5 онлайн-профессий 2027», подпишись на мой канал. Там я делюсь полезным про работу онлайн 💛
+
+1️⃣ Нажми «Подписаться на канал»
+2️⃣ Вернись сюда и нажми «✅ Я подписалась»"""
+GIFT_NOT_SUB_TEXT = "🙈 Пока не вижу подписки. Подпишись на канал и нажми «✅ Я подписалась» ещё раз 👇"
