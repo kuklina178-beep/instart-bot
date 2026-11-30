@@ -315,7 +315,7 @@ def tariff_rows():
 def pay_rows(k):
     """Кнопки оплаты под описанием тарифа/курса."""
     t = C.TARIFFS[k]
-    return [[(f"💳 Оплатить {t['price']}", t["pay_link"])], [("✅ Я оплатила", f"paid:{k}")]]
+    return [[(f"💳 Оплатить {t['price']}", f"payreq:{k}")], [("✅ Я оплатила", f"paid:{k}")]]
 
 
 # ---------- согласие на обработку ПДн ----------
@@ -637,7 +637,7 @@ def on_callback(cq):
         cap = f"Оплата: <b>{t['name']}</b> — {t['price']}"
         if k in C.TARIFF_DESC:
             cap += "\n\n" + C.TARIFF_DESC[k]
-        rows = [[("💳 Перейти к оплате", t["pay_link"])], [("✅ Я оплатила", f"paid:{k}")]]
+        rows = [[("💳 Перейти к оплате", f"payreq:{k}")], [("✅ Я оплатила", f"paid:{k}")]]
         if k == "base":
             rows.append([("📈 Посмотреть Стандарт", "buy:standard")])
         if k in ("standard", "premium"):
@@ -648,6 +648,12 @@ def on_callback(cq):
         else:
             send_photo(chat, t.get("image", ""), "")
             send(chat, cap, rows)
+    elif data.startswith("payreq:") and data[7:] in C.TARIFFS:
+        # пока нет платёжной ссылки: просим написать в личку за реквизитами
+        t = C.TARIFFS[data[7:]]
+        send(chat, C.PAY_REQ_TEXT.format(name=t["name"], price=t["price"]),
+             [[("✍️ Написать Асе в личку", C.SUPPORT_LINK)], [("✅ Я оплатила", f"paid:{data[7:]}")], BACK])
+        notify_admin(cq["from"], f"хочет оплатить — {t['name']} (ждёт реквизиты)")
     elif data.startswith("paid:"):
         k = data[5:]
         t = C.TARIFFS[k]
