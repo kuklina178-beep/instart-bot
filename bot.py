@@ -263,7 +263,6 @@ COURSE_VOICES = ["audio/voice_26.ogg"]  # голосовое Аси про ку�
 
 
 WELCOME_VIDEO = "video/welcome.mp4"  # кружок-приветствие Аси
-VIP_VIDEO = "video/vip.mp4"  # кружок Аси про тариф VIP (куратор)
 
 
 def send_video_note_file(chat, filename, markup=None):
@@ -597,8 +596,6 @@ def on_callback(cq):
         t = C.TARIFFS[k]
         cap = f"<b>{t['name']}</b> — {t['price']}\n\n" + C.TARIFF_DESC[k]
         rows = pay_rows(k) + [[("💼 Все тарифы", "tariffs_list")], [("❓ Задать вопрос", C.SUPPORT_LINK)], BACK]
-        if k == "vip":
-            send_video_note_file(chat, VIP_VIDEO)
         if len(cap) <= 1000:
             send_photo(chat, t["image"], cap, rows)
         else:
@@ -640,8 +637,6 @@ def on_callback(cq):
         if k in ("standard", "premium"):
             rows.append([("👑 Посмотреть VIP", "buy:vip")])
         rows.append(BACK)
-        if k == "vip":
-            send_video_note_file(chat, VIP_VIDEO)
         if len(cap) <= 1000:
             send_photo(chat, t.get("image", ""), cap, rows)
         else:
