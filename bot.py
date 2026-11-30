@@ -338,6 +338,7 @@ def give_consent(chat, u):
 # ---------- сценарий ----------
 MAIN_MENU = [
     [("🧭 НАПРАВЛЕНИЯ", "dirs")],
+    [(C.JOBS_BUTTON, "jobs")],
     [("💼 ТАРИФЫ", "tariffs"), ("🎓 КУРСЫ", "courses")],
     [("🏫 О ШКОЛЕ / ГАРАНТИИ", "about"), ("👩 КЕЙСЫ", "cases")],
     [("🙋‍♀️ ОБО МНЕ", "me"), ("💳 ОПЛАТА", "pay")],
@@ -372,7 +373,7 @@ def start_flow(chat):
     else:
         send_pic(chat, "about_video", "🎬 [Здесь будет кружок]\n\n" + C.VIDEO1_SCRIPT, markup=NO_KB)
     send_pic(chat, "test", C.BEFORE_TEST_TEXT,
-             [[("🧭 Пройти тест", "test")], [("💼 ТАРИФЫ", "tariffs"), ("🎓 КУРСЫ", "courses")], [("🏫 О ШКОЛЕ", "about")]])
+             [[(C.JOBS_BUTTON, "jobs")], [("🧭 Пройти тест", "test")], [("💼 ТАРИФЫ", "tariffs"), ("🎓 КУРСЫ", "courses")], [("🏫 О ШКОЛЕ", "about")]])
 
 
 def ask_question(chat):
@@ -553,6 +554,10 @@ def on_callback(cq):
     elif data == "test":
         STATE[chat] = {"q": 0, "answers": []}
         ask_question(chat)
+    elif data == "jobs":
+        for i, part in enumerate(C.JOBS_ARTICLE):
+            last = i == len(C.JOBS_ARTICLE) - 1
+            send(chat, part, [[("🧭 Пройти тест", "test")], [("🧭 НАПРАВЛЕНИЯ", "dirs")], BACK] if last else None)
 
     # --- Направления ---
     elif data == "dirs":
