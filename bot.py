@@ -649,7 +649,10 @@ def on_callback(cq):
                 send(chat, "🎧 Скоро здесь будет голосовое с пояснениями по тарифам")
         rows = tariff_rows()
         send_photo(chat, C.TARIFFS_IMAGE, C.TARIFFS_TEXT + "\n\nНажми на тариф, чтобы узнать подробности 👇",
-                   rows + [[("🎓 Курсы", "courses")], BACK])
+                   rows + [[(C.VIP_WHY_BUTTON, "vip_why")], [("🎓 Курсы", "courses")], BACK])
+    elif data == "vip_why":
+        send(chat, C.VIP_WHY_TEXT, [[(f"💳 Оплатить VIP {C.TARIFFS['vip']['price']}", "payreq:vip")],
+                                    [("✍️ Написать Асе", C.SUPPORT_LINK)], [("💼 Все тарифы", "tariffs_list")], BACK])
     elif data.startswith("tariff:"):
         k = data[7:]
         t = C.TARIFFS[k]
@@ -662,7 +665,7 @@ def on_callback(cq):
             send(chat, cap, rows)
     elif data == "tariffs_list":
         rows = tariff_rows()
-        send(chat, "💼 Выбери тариф 👇", rows + [[("🎓 Курсы", "courses")], BACK])
+        send(chat, "💼 Выбери тариф 👇", rows + [[(C.VIP_WHY_BUTTON, "vip_why")], [("🎓 Курсы", "courses")], BACK])
 
     # --- Курсы ---
     elif data == "courses":
