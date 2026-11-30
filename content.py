@@ -243,6 +243,8 @@ ABOUT_TEXT = """📋 <b>Сведения об организации</b>
 SITE_LINK = "https://ooo-instart.tilda.ws"
 
 INSTAGRAM_LINK = "https://www.instagram.com/samo.soderzhanka"
+ME_PHOTO = "docs/me/Ася_с_сыном_v1.jpg"  # при замене фото меняйте версию в имени (_v2)
+ME_PHOTO_CAPTION = "Это я и мой сын 💛"
 ME_DOC = "docs/me/Справка_самозанятой_v2.jpg"  # паспортные данные закрыты
 ABOUT_ME_TEXT = """👩 <b>Обо мне</b>
 

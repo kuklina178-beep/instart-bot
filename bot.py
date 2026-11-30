@@ -203,12 +203,10 @@ def send_doc(chat, filename):
         save()
 
 
-def send_about_me(chat, icon=False):
-    """«Обо мне»: история Аси, затем фото справки самозанятой с кнопками."""
-    if icon:
-        send_pic(chat, "about_me", C.ABOUT_ME_TEXT)
-    else:
-        send(chat, C.ABOUT_ME_TEXT)
+def send_about_me(chat):
+    """«Обо мне»: фото Аси с сыном, история, затем фото справки самозанятой с кнопками."""
+    send_photo(chat, C.ME_PHOTO, C.ME_PHOTO_CAPTION)  # фото Аси с сыном
+    send(chat, C.ABOUT_ME_TEXT)
     send_photo(chat, C.ME_DOC, C.ME_DOC_CAPTION,
                [[("📸 Мой Instagram", C.INSTAGRAM_LINK)], [("✍️ Написать Асе", C.SUPPORT_LINK)], PAY, BACK])
 
@@ -694,7 +692,7 @@ def on_callback(cq):
         send_about_me(chat)  # отдельным сообщением: история Аси + справка самозанятой
 
     elif data == "me":
-        send_about_me(chat, icon=True)
+        send_about_me(chat)
 
     elif data == "offer":
         send_offer(chat)
