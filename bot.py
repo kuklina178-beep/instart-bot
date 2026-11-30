@@ -651,8 +651,8 @@ def on_callback(cq):
         send_photo(chat, C.TARIFFS_IMAGE, C.TARIFFS_TEXT + "\n\nНажми на тариф, чтобы узнать подробности 👇",
                    rows + [[(C.VIP_WHY_BUTTON, "vip_why")], [("🎓 Курсы", "courses")], BACK])
     elif data == "vip_why":
-        send(chat, C.VIP_WHY_TEXT, [[(f"💳 Оплатить VIP {C.TARIFFS['vip']['price']}", "payreq:vip")],
-                                    [("✍️ Написать Асе", C.SUPPORT_LINK)], [("💼 Все тарифы", "tariffs_list")], BACK])
+        send_photo(chat, C.TARIFFS["vip"]["image"], C.VIP_WHY_TEXT, [[(f"💳 Оплатить VIP {C.TARIFFS['vip']['price']}", "payreq:vip")],
+                                                        [("✍️ Написать Асе", C.SUPPORT_LINK)], [("💼 Все тарифы", "tariffs_list")], BACK])
     elif data.startswith("tariff:"):
         k = data[7:]
         t = C.TARIFFS[k]
