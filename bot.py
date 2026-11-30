@@ -262,6 +262,27 @@ TARIFF_VOICES = ["audio/voice_25.ogg"]  # голосовое Аси про та�
 COURSE_VOICES = ["audio/voice_26.ogg"]  # голосовое Аси про курсы (нейросети, маркетплейсы)
 
 
+WELCOME_VIDEO = "video/welcome.mp4"  # кружок-приветствие Аси
+
+
+def send_video_note_file(chat, filename, markup=None):
+    """Кружок из папки бота (квадратное mp4); file_id кэшируется."""
+    extra = {"reply_markup": markup} if markup else {}
+    fid = DB["photos"].get(filename)
+    if fid and api("sendVideoNote", chat_id=chat, video_note=fid, **extra).get("ok"):
+        return True
+    path = os.path.join(HERE, filename)
+    if not os.path.isfile(path):
+        return False
+    with open(path, "rb") as f:
+        res = api("sendVideoNote", chat_id=chat, length=512,
+                  files={"video_note": (os.path.basename(path), f, "video/mp4")}, **extra)
+    if res.get("ok"):
+        DB["photos"][filename] = res["result"]["video_note"]["file_id"]
+        save()
+    return res.get("ok", False)
+
+
 def send_voice_file(chat, filename):
     """Голосовое из папки бота (ogg/opus); file_id кэшируется."""
     fid = DB["photos"].get(filename)
@@ -346,6 +367,8 @@ def start_flow(chat):
     send_sticker(chat, "privet", once=False)
     if DB["media"].get("video1"):
         send_media(chat, "video1", markup=NO_KB)
+    elif send_video_note_file(chat, WELCOME_VIDEO, markup=NO_KB):
+        pass
     else:
         send_pic(chat, "about_video", "🎬 [Здесь будет кружок]\n\n" + C.VIDEO1_SCRIPT, markup=NO_KB)
     send_pic(chat, "test", C.BEFORE_TEST_TEXT,
