@@ -203,6 +203,16 @@ def send_doc(chat, filename):
         save()
 
 
+def send_about_me(chat, icon=False):
+    """«Обо мне»: история Аси, затем фото справки самозанятой с кнопками."""
+    if icon:
+        send_pic(chat, "about_me", C.ABOUT_ME_TEXT)
+    else:
+        send(chat, C.ABOUT_ME_TEXT)
+    send_photo(chat, C.ME_DOC, C.ME_DOC_CAPTION,
+               [[("📸 Мой Instagram", C.INSTAGRAM_LINK)], [("✍️ Написать Асе", C.SUPPORT_LINK)], PAY, BACK])
+
+
 def send_album(chat, files, caption=""):
     """Отправить до 10 картинок одним альбомом (по сохранённым file_id, если есть)."""
     n = -(-len(files) // 10) or 1          # сколько альбомов нужно
@@ -681,11 +691,10 @@ def on_callback(cq):
         rows = [[("🎬 Смотреть видео", C.SCHOOL_VIDEO_LINK)], [(C.OFFER_BUTTON, "offer")], PAY, BACK]
         # лимит подписи Telegram (1024) считается без HTML-тегов, поэтому текст влезает под картинку целиком
         send_photo(chat, f"icons/{ICONS['guarantee']}.jpg", C.ABOUT_INTRO + links, rows)
+        send_about_me(chat)  # отдельным сообщением: история Аси + справка самозанятой
 
     elif data == "me":
-        send_pic(chat, "about_me", C.ABOUT_ME_TEXT)
-        send_doc(chat, C.ME_DOC)
-        send(chat, "Остались вопросы? Напиши мне 💛", [[("✍️ Написать Асе", C.SUPPORT_LINK)], PAY, BACK])
+        send_about_me(chat, icon=True)
 
     elif data == "offer":
         send_offer(chat)
