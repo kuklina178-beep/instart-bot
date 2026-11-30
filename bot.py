@@ -666,10 +666,13 @@ def on_callback(cq):
         bot_name = L.BOT.lstrip("@")
         docs = "".join(f'\n{t.split(" ", 1)[0]} <a href="https://t.me/{bot_name}?start=doc_{k}">{t.split(" ", 1)[1]}</a>'
                        for k, (t, _) in C.SCHOOL_DOCS.items())
-        links = ("\n\n<b>Официальные документы школы:</b>" + docs +
+        video = f'\n\n{C.SCHOOL_VIDEO_TEXT}\n▶️ <a href="{C.SCHOOL_VIDEO_LINK}">Смотреть видео о школе</a>'
+        links = (video + "\n\n<b>Официальные документы школы:</b>" + docs +
                  f'\n\n🌐 <a href="{C.SITE_LINK}">Сайт школы</a>'
                  f'\n💙 <a href="{C.VK_LINK}">Сообщество в VK</a>')
-        send_pic(chat, "guarantee", C.ABOUT_INTRO + links, [PAY, BACK])
+        rows = [[("🎬 Смотреть видео", C.SCHOOL_VIDEO_LINK)], PAY, BACK]
+        # лимит подписи Telegram (1024) считается без HTML-тегов, поэтому текст влезает под картинку целиком
+        send_photo(chat, f"icons/{ICONS['guarantee']}.jpg", C.ABOUT_INTRO + links, rows)
 
     elif data == "me":
         send_pic(chat, "about_me", C.ABOUT_ME_TEXT)
