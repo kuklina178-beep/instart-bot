@@ -244,6 +244,17 @@ def gift(chat, user, checked=False):
         notify_admin(user, "забрал(а) подарок — чек-лист «5 онлайн-профессий»")
 
 
+def partner_guide(chat, user):
+    """Гайд для будущих партнёров: только по ссылке ?start=partner (в общем меню его нет)."""
+    send_doc(chat, C.PARTNER_DOC, C.PARTNER_CAPTION)
+    send(chat, C.PARTNER_AFTER_TEXT, [[("✍️ Написать Асе", C.SUPPORT_LINK)], BACK])
+    rec = DB["users"].setdefault(str(chat), {})
+    if not rec.get("partner_guide"):
+        rec["partner_guide"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        save()
+        notify_admin(user, "забрал(а) гайд «Партнёрка онлайн-школы»")
+
+
 def send_about_me(chat):
     """«Обо мне»: одно сообщение = фото Аси с сыном + текст в подписи + кнопки (справка открывается кнопкой)."""
     send_photo(chat, C.ME_PHOTO, C.ABOUT_ME_TEXT,
@@ -594,6 +605,8 @@ def on_callback(cq):
         start_flow(chat)
         if after == "gift":  # пришла по ссылке ?start=gift — сразу отдаём подарок
             gift(chat, cq["from"])
+        elif after == "partner":  # пришла по ссылке ?start=partner — сразу отдаём гайд партнёрки
+            partner_guide(chat, cq["from"])
         return
     if data.startswith("up:") and is_admin(chat):
         slot = data[3:]
@@ -827,6 +840,14 @@ def on_message(msg):
         else:
             ask_consent(chat)
             STATE[chat] = {"after": "gift"}  # после «Согласна» сразу пришлём подарок
+        return
+    if text == "/start partner":
+        if has_consent(chat):
+            STATE.pop(chat, None)
+            partner_guide(chat, msg["from"])
+        else:
+            ask_consent(chat)
+            STATE[chat] = {"after": "partner"}  # после «Согласна» сразу пришлём гайд
         return
     if text.startswith("/start doc_") and text[11:] in C.SCHOOL_DOCS:
         send_doc(chat, C.SCHOOL_DOCS[text[11:]][1])
